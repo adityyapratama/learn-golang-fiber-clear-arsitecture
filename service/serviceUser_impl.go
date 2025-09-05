@@ -11,14 +11,14 @@ import (
 )
 
 type UserServiceImpl struct{
-	CategoryRepository repository.UserRepository
+	UserRepository repository.UserRepository
 	DB *sql.DB
 	validate validator.Validate
 }
 
 func NewUserService(UserRepository repository.UserRepository,DB *sql.DB,validate *validator.Validate) UserService {
 	return &UserServiceImpl{
-		CategoryRepository: UserRepository,
+		UserRepository: UserRepository,
 		DB: DB,
 		validate: *validate,
 	}
@@ -37,7 +37,7 @@ func (service *UserServiceImpl) Create(ctx context.Context,request web.UserReque
 	user := domain.Users{
 		Username: request.Username,
 	}
-	user = service.CategoryRepository.Save(ctx,tx,user)
+	user = service.UserRepository.Save(ctx,tx,user)
 	return helper.ToUserResponse(user)
 }
 
@@ -55,7 +55,7 @@ func (service *UserServiceImpl) Update(ctx context.Context, request web.UserUpda
 		Id: request.Id,
 		Username: request.Name,
 	}
-	user = service.CategoryRepository.Update(ctx,tx,user)
+	user = service.UserRepository.Update(ctx,tx,user)
 	return helper.ToUserResponse(user)
 }
 
@@ -65,7 +65,7 @@ func (service *UserServiceImpl) Delete(ctx context.Context, UserId int64){
 		panic(err)
 	}
 	defer helper.CommitOrRollback(tx)
-	service.CategoryRepository.Delete(ctx,tx,UserId)
+	service.UserRepository.Delete(ctx,tx,UserId)
 }
 
 func (service *UserServiceImpl) FindById(ctx context.Context,UserId int64) web.UserResponse{
@@ -74,7 +74,7 @@ func (service *UserServiceImpl) FindById(ctx context.Context,UserId int64) web.U
 		panic(err)
 	}
 	defer helper.CommitOrRollback(tx)
-	user,err := service.CategoryRepository.FindById(ctx,tx,UserId)
+	user,err := service.UserRepository.FindById(ctx,tx,UserId)
 	if err != nil {
 		panic(err)
 	}
@@ -87,7 +87,7 @@ func (service *UserServiceImpl) FindAll(ctx context.Context) []web.UserResponse{
 		panic(err)
 	}
 	defer helper.CommitOrRollback(tx)
-	Users := service.CategoryRepository.FindAll(ctx,tx)
+	Users := service.UserRepository.FindAll(ctx,tx)
 
 	var UserResponses []web.UserResponse
 	for _,user := range Users{
