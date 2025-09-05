@@ -37,7 +37,7 @@ func (repository *AlumniRepositoryImpl) Update(ctx context.Context, tx *sql.Tx,A
 
 func (repository *AlumniRepositoryImpl) Delete(ctx context.Context, tx *sql.Tx, AlumniId int64){
 	SQL := `DELETE from alumni where id = $1`
-	_,err := tx.ExecContext(ctx,SQL)
+	_,err := tx.ExecContext(ctx,SQL,AlumniId)
 	if err != nil {
 		panic(err)
 	}
@@ -60,5 +60,24 @@ func (repository *AlumniRepositoryImpl) FindById(ctx context.Context, tx *sql.Tx
 	}else{
 		return Alumni,errors.New("alumni not found")
 	}
+}
 
+func (repository *AlumniRepositoryImpl) FindAll(ctx context.Context,tx *sql.Tx) []domain.Alumni{
+	SQL := `SELECT * from alumni`
+	rows,err := tx.QueryContext(ctx,SQL)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+	var Alumnis []domain.Alumni
+	for rows.Next() {
+		Alumni := domain.Alumni{}
+		err := rows.Scan(&Alumni.Id,&Alumni.Nim,&Alumni.Nama,&Alumni.Jurusan,&Alumni.Angkatan,&Alumni.Tahun_lulus,&Alumni.Email,&Alumni.No_telepon,&Alumni.Alamat)
+		if err != nil {
+			panic(err)
+		}
+		Alumnis = append(Alumnis,Alumni)
+	}
+
+	return Alumnis
 }
