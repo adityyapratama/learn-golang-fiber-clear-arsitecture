@@ -7,6 +7,7 @@ import (
 	"ArthaFreestyle/go-fiber/repository"
 	"context"
 	"database/sql"
+	"errors"
 
 	"github.com/go-playground/validator"
 )
@@ -14,7 +15,15 @@ import (
 type AlumniServiceImpl struct{
 	AlumniRepository repository.AlumniRepository
 	DB *sql.DB
-	validate validator.Validate
+	validate *validator.Validate
+}
+
+func NewAlumniService(AlumniRepository repository.AlumniRepository,DB *sql.DB,validate *validator.Validate) AlumniService{
+	return &AlumniServiceImpl{
+		AlumniRepository: AlumniRepository,
+		DB: DB,
+		validate: validate,
+	}
 }
 
 func (service *AlumniServiceImpl) Create(ctx context.Context,request web.AlumniRequest) web.AlumniResponse {
@@ -78,7 +87,7 @@ func (service *AlumniServiceImpl) Delete(ctx context.Context, AlumniId int64){
 	service.AlumniRepository.Delete(ctx,tx,AlumniId)
 }
 
-func (service *AlumniServiceImpl) FindById(ctx context.Context, AlumniId int64) web.AlumniResponse{
+func (service *AlumniServiceImpl) FindById(ctx context.Context, AlumniId int64) (web.AlumniResponse,error){
 	tx,err := service.DB.Begin()
 	if err != nil {
 		panic(err)
@@ -86,10 +95,10 @@ func (service *AlumniServiceImpl) FindById(ctx context.Context, AlumniId int64) 
 	defer helper.CommitOrRollback(tx)
 	Alumni,err := service.AlumniRepository.FindById(ctx,tx,AlumniId)
 	if err != nil {
-		panic(err)
+		return helper.ToAlumniResponse(Alumni),errors.New("alumni not found")
 	}
 
-	return helper.ToAlumniResponse(Alumni)
+	return helper.ToAlumniResponse(Alumni),nil
 }
 
 func (service *AlumniServiceImpl) FindAll(ctx context.Context) []web.AlumniResponse{
@@ -99,7 +108,7 @@ func (service *AlumniServiceImpl) FindAll(ctx context.Context) []web.AlumniRespo
 	}
 	defer helper.CommitOrRollback(tx)
 
-	Alumnis := service.AlumniRepository.FIndAll(ctx,tx)
+	Alumnis := service.AlumniRepository.FindAll(ctx,tx)
 	var AlumniResponses []web.AlumniResponse
 	for _,Alumni := range Alumnis{
 		AlumniResponses = append(AlumniResponses,helper.ToAlumniResponse(Alumni))

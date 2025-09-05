@@ -11,16 +11,22 @@ import (
 	"ArthaFreestyle/go-fiber/controller"
 	"ArthaFreestyle/go-fiber/repository"
 	"ArthaFreestyle/go-fiber/service"
-	"github.com/go-playground/validator"
 )
 
 // Injectors from injector.go:
 
-func InitializedService() controller.Controller {
+func InitializedService() *controller.AppController {
 	userRepository := repository.NewUsersRepository()
 	db := app.NewDB()
-	validate := validator.New()
+	validate := app.NewValidator()
 	userService := service.NewUserService(userRepository, db, validate)
-	controllerController := controller.NewController(userService)
-	return controllerController
+	userController := controller.NewUserController(userService)
+	alumniRepository := repository.NewAlumniRepository()
+	alumniService := service.NewAlumniService(alumniRepository, db, validate)
+	alumniController := controller.NewAlumniController(alumniService)
+	pekerjaanAlumniRepository := repository.NewPekerjaanAlumniRepository()
+	pekerjaanAlumniService := service.NewPekerjaanAlumniService(pekerjaanAlumniRepository, db, validate)
+	pekerjaanAlumniController := controller.NewPekerjaanAlumniController(pekerjaanAlumniService)
+	appController := controller.NewAppController(userController, alumniController, pekerjaanAlumniController)
+	return appController
 }

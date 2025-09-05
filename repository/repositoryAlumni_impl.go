@@ -9,6 +9,10 @@ import (
 
 type AlumniRepositoryImpl struct{}
 
+func NewAlumniRepository() AlumniRepository {
+	return &AlumniRepositoryImpl{}
+}
+
 func (repository *AlumniRepositoryImpl) Save(ctx context.Context,tx *sql.Tx,Alumni domain.Alumni) (domain.Alumni) {
 	SQL := "insert into alumni(nim,nama,jurusan,angkatan,tahun_lulus,email,no_telepon,alamat) values($1,$2,$3,$4,$5,$6,$7,$8) returning id"
 	var LastInsertId int64
@@ -44,7 +48,7 @@ func (repository *AlumniRepositoryImpl) Delete(ctx context.Context, tx *sql.Tx, 
 }
 
 func (repository *AlumniRepositoryImpl) FindById(ctx context.Context, tx *sql.Tx, AlumniId int64) (domain.Alumni, error){
-	SQL := `SELECT * from alumni where id = $1`
+	SQL := `SELECT id,nim,nama,jurusan,angkatan,tahun_lulus,email,no_telepon,alamat from alumni where id = $1`
 	rows,err := tx.QueryContext(ctx,SQL,AlumniId)
 	if err != nil {
 		panic(err)
@@ -63,7 +67,7 @@ func (repository *AlumniRepositoryImpl) FindById(ctx context.Context, tx *sql.Tx
 }
 
 func (repository *AlumniRepositoryImpl) FindAll(ctx context.Context,tx *sql.Tx) []domain.Alumni{
-	SQL := `SELECT * from alumni`
+	SQL := `SELECT id,nim,nama,jurusan,angkatan,tahun_lulus,email,no_telepon,alamat from alumni`
 	rows,err := tx.QueryContext(ctx,SQL)
 	if err != nil {
 		panic(err)

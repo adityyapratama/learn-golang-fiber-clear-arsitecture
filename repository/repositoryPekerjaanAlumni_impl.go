@@ -7,8 +7,10 @@ import (
 	"errors"
 )
 
-type PekerjaanAlumniRepository_impl struct{
+type PekerjaanAlumniRepository_impl struct{}
 
+func NewPekerjaanAlumniRepository() PekerjaanAlumniRepository {
+	return &PekerjaanAlumniRepository_impl{}
 }
 
 func (repository *PekerjaanAlumniRepository_impl) Save(ctx context.Context,tx *sql.Tx, PekerjaanAlumni domain.PekerjaanAlumni) domain.PekerjaanAlumni{
@@ -21,14 +23,15 @@ func (repository *PekerjaanAlumniRepository_impl) Save(ctx context.Context,tx *s
 	gaji_range,
 	tanggal_mulai_kerja,
 	tanggal_selesai_kerja,
-	status_pekerjaan
-	) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`
+	status_pekerjaan,
+	deskripsi_pekerjaan
+	) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`
 
 	var LastInsertId int64
 
 	err := tx.QueryRowContext(ctx,SQL,PekerjaanAlumni.AlumniId,PekerjaanAlumni.NamaPerusahaan,
 		PekerjaanAlumni.PosisiJabatan,PekerjaanAlumni.BidangIndustri,PekerjaanAlumni.LokasiKerja,
-		PekerjaanAlumni.GajiRange,PekerjaanAlumni.TanggalMulai,PekerjaanAlumni.TanggalSelesai,PekerjaanAlumni.StatusPekerjaan).Scan(&LastInsertId)
+		PekerjaanAlumni.GajiRange,PekerjaanAlumni.TanggalMulai,PekerjaanAlumni.TanggalSelesai,PekerjaanAlumni.StatusPekerjaan,PekerjaanAlumni.Deskripsi).Scan(&LastInsertId)
 	
 	if err != nil {
 		panic(err)
@@ -39,7 +42,7 @@ func (repository *PekerjaanAlumniRepository_impl) Save(ctx context.Context,tx *s
 	return PekerjaanAlumni
 }
 
-func (repository *PekerjaanAlumniRepository_impl) Update(ctx context.Context, tx *sql.Tx, PekerjaanAlumni domain.PekerjaanAlumni) domain.PekerjaanAlumni{
+func (repository *PekerjaanAlumniRepository_impl) Update(ctx context.Context, tx *sql.Tx, PekerjaanAlumni domain.PekerjaanAlumni) (domain.PekerjaanAlumni,error){
 	SQL := `UPDATE pekerjaan_alumni SET alumni_id=$1,
 	nama_perusahaan = $2,
 	posisi_jabatan=$3,
@@ -49,17 +52,23 @@ func (repository *PekerjaanAlumniRepository_impl) Update(ctx context.Context, tx
 	tanggal_mulai_kerja=$7,
 	tanggal_selesai_kerja=$8,
 	status_pekerjaan=$9,
+	deskripsi_pekerjaan = $10,
 	updated_at=NOW() 
-	WHERE id = $10`
+	WHERE id = $11 
+	returning id`
 
-	_,err := tx.ExecContext(ctx,SQL,PekerjaanAlumni.AlumniId,PekerjaanAlumni.NamaPerusahaan,PekerjaanAlumni.PosisiJabatan,PekerjaanAlumni.BidangIndustri,PekerjaanAlumni.LokasiKerja,
-		PekerjaanAlumni.GajiRange,PekerjaanAlumni.TanggalMulai,PekerjaanAlumni.TanggalSelesai,PekerjaanAlumni.StatusPekerjaan,PekerjaanAlumni.Id)
+	var id int64
+	err := tx.QueryRowContext(ctx,SQL,PekerjaanAlumni.AlumniId,PekerjaanAlumni.NamaPerusahaan,PekerjaanAlumni.PosisiJabatan,PekerjaanAlumni.BidangIndustri,PekerjaanAlumni.LokasiKerja,
+		PekerjaanAlumni.GajiRange,PekerjaanAlumni.TanggalMulai,PekerjaanAlumni.TanggalSelesai,PekerjaanAlumni.StatusPekerjaan,PekerjaanAlumni.Deskripsi,PekerjaanAlumni.Id).Scan(&id)
 
+	if(err == sql.ErrNoRows){
+		return PekerjaanAlumni,errors.New("pekerjaan alumni tidak ditemukan")
+	}
 	if err != nil {
 		panic(err)
 	}
 
-	return PekerjaanAlumni
+	return PekerjaanAlumni,nil
 }
 
 func (repository *PekerjaanAlumniRepository_impl) Delete(ctx context.Context,tx *sql.Tx, PekerjaanAlumniId int64){
@@ -72,7 +81,7 @@ func (repository *PekerjaanAlumniRepository_impl) Delete(ctx context.Context,tx 
 }
 
 func (repository *PekerjaanAlumniRepository_impl) FindById(ctx context.Context,tx *sql.Tx, PekerjaanAlumniId int64) (domain.PekerjaanAlumni,error) {
-	SQL := `SELECT * from pekerjaan_alumni where id=$1`
+	SQL := `SELECT id,alumni_id,nama_perusahaan,posisi_jabatan,bidang_industri,lokasi_kerja,gaji_range,tanggal_mulai_kerja,tanggal_selesai_kerja,status_pekerjaan,deskripsi_pekerjaan from pekerjaan_alumni where id=$1`
 
 	rows,err := tx.QueryContext(ctx,SQL,PekerjaanAlumniId)
 	if err != nil {
@@ -83,7 +92,7 @@ func (repository *PekerjaanAlumniRepository_impl) FindById(ctx context.Context,t
 	PekerjaanAlumni := domain.PekerjaanAlumni{}
 	if rows.Next(){
 		err := rows.Scan(&PekerjaanAlumni.Id,&PekerjaanAlumni.AlumniId,&PekerjaanAlumni.NamaPerusahaan,&PekerjaanAlumni.PosisiJabatan,&PekerjaanAlumni.BidangIndustri,
-		&PekerjaanAlumni.LokasiKerja,&PekerjaanAlumni.GajiRange,&PekerjaanAlumni.TanggalMulai,&PekerjaanAlumni.TanggalSelesai,&PekerjaanAlumni.StatusPekerjaan)
+		&PekerjaanAlumni.LokasiKerja,&PekerjaanAlumni.GajiRange,&PekerjaanAlumni.TanggalMulai,&PekerjaanAlumni.TanggalSelesai,&PekerjaanAlumni.StatusPekerjaan,&PekerjaanAlumni.Deskripsi)
 		if err != nil {
 			panic(err)
 		}
@@ -94,7 +103,7 @@ func (repository *PekerjaanAlumniRepository_impl) FindById(ctx context.Context,t
 }
 
 func (repository *PekerjaanAlumniRepository_impl) FindAll(ctx context.Context,tx *sql.Tx) ([]domain.PekerjaanAlumni){
-	SQL := `SELECT * from pekerjaan_alumni`
+	SQL := `SELECT id,alumni_id,nama_perusahaan,posisi_jabatan,bidang_industri,lokasi_kerja,gaji_range,tanggal_mulai_kerja,tanggal_selesai_kerja,status_pekerjaan,deskripsi_pekerjaan from pekerjaan_alumni`
 
 	rows,err := tx.QueryContext(ctx,SQL)
 	if err != nil {
@@ -106,7 +115,7 @@ func (repository *PekerjaanAlumniRepository_impl) FindAll(ctx context.Context,tx
 	for rows.Next() {
 		PekerjaanAlumni := domain.PekerjaanAlumni{}
 		err := rows.Scan(&PekerjaanAlumni.Id,&PekerjaanAlumni.AlumniId,&PekerjaanAlumni.NamaPerusahaan,&PekerjaanAlumni.PosisiJabatan,&PekerjaanAlumni.BidangIndustri,
-		&PekerjaanAlumni.LokasiKerja,&PekerjaanAlumni.GajiRange,&PekerjaanAlumni.TanggalMulai,&PekerjaanAlumni.TanggalSelesai,&PekerjaanAlumni.StatusPekerjaan)
+		&PekerjaanAlumni.LokasiKerja,&PekerjaanAlumni.GajiRange,&PekerjaanAlumni.TanggalMulai,&PekerjaanAlumni.TanggalSelesai,&PekerjaanAlumni.StatusPekerjaan,&PekerjaanAlumni.Deskripsi)
 		if err != nil {
 			panic(err)
 		}

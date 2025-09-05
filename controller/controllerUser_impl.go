@@ -9,17 +9,17 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-type ControllerImpl struct{
+type ControllerUserImpl struct{
 	service service.UserService
 }
 
-func NewController(service service.UserService) UserController {
-	return &ControllerImpl{
+func NewUserController(service service.UserService) UserController {
+	return &ControllerUserImpl{
 		service: service,
 	}
 }
 
-func(controller *ControllerImpl) Create(C *fiber.Ctx) error {
+func(controller *ControllerUserImpl) Create(C *fiber.Ctx) error {
 	var request web.UserRequest
 	if err := C.BodyParser(&request); err != nil{
 		return C.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error":err.Error()})
@@ -29,7 +29,7 @@ func(controller *ControllerImpl) Create(C *fiber.Ctx) error {
 	return C.Status(fiber.StatusCreated).JSON(user)
 }
 
-func (controller *ControllerImpl)Update(C *fiber.Ctx) error {
+func (controller *ControllerUserImpl)Update(C *fiber.Ctx) error {
 	id,err := strconv.ParseInt(C.Params("id"),10,64)
 	if err != nil {
 		return C.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error":"Invalid user ID"})
@@ -44,7 +44,7 @@ func (controller *ControllerImpl)Update(C *fiber.Ctx) error {
 	return C.Status(fiber.StatusOK).JSON(user)
 }
 
-func (controller *ControllerImpl)Delete(C *fiber.Ctx) error{
+func (controller *ControllerUserImpl)Delete(C *fiber.Ctx) error{
 	id,err := strconv.ParseInt(C.Params("id"),10,64)
 	if err != nil {
 		return C.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error":err.Error()})
@@ -53,7 +53,7 @@ func (controller *ControllerImpl)Delete(C *fiber.Ctx) error{
 	return C.Status(fiber.StatusOK).JSON(fiber.Map{"message":"User deleted"})
 }
 
-func (controller *ControllerImpl)FindById(C *fiber.Ctx) error{
+func (controller *ControllerUserImpl)FindById(C *fiber.Ctx) error{
 	id,err := strconv.ParseInt(C.Params("id"),10,64)
 	if err != nil {
 		return C.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error":"Invalid user ID"})
@@ -62,7 +62,7 @@ func (controller *ControllerImpl)FindById(C *fiber.Ctx) error{
 	return C.Status(fiber.StatusOK).JSON(user)
 }
 
-func (controller *ControllerImpl)FindAll(C *fiber.Ctx) error{
+func (controller *ControllerUserImpl)FindAll(C *fiber.Ctx) error{
 	users := controller.service.FindAll(context.Background())
 	return C.Status(fiber.StatusOK).JSON(users)
 }

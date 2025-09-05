@@ -11,5 +11,5 @@ type AlumniRepository interface{
 	Update(Ctx context.Context, tx *sql.Tx, Alumni domain.Alumni) domain.Alumni
 	Delete(Ctx context.Context, tx *sql.Tx, AlumniId int64)
 	FindById(Ctx context.Context, tx *sql.Tx, AlumniId int64) (domain.Alumni,error)
-	FIndAll(Ctx context.Context, tx *sql.Tx) []domain.Alumni
+	FindAll(Ctx context.Context, tx *sql.Tx) []domain.Alumni
 }

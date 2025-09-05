@@ -9,9 +9,9 @@ import (
 
 func main() {
 
-    UserController := injector.InitializedService()
+    AppController := injector.InitializedService()
 
-    app := app.NewRouter(UserController)
+    app := app.NewRouter(*AppController)
 
     log.Fatal(app.Listen(":3000"))
 }

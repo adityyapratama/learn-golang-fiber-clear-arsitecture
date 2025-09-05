@@ -5,6 +5,8 @@ import (
 	"ArthaFreestyle/go-fiber/model/web"
 )
 
+
+
 func ToUserResponse(user domain.Users) web.UserResponse {
 	return web.UserResponse{
 		Id:       user.Id,
@@ -26,13 +28,18 @@ func ToAlumniResponse(alumni domain.Alumni) web.AlumniResponse {
 	}
 }
 
-func toPekerjaanAlumniResponse(PekerjaanAlumni domain.PekerjaanAlumni) web.PekerjaanAlumniResponse {
+func ToPekerjaanAlumniResponse(PekerjaanAlumni domain.PekerjaanAlumni) web.PekerjaanAlumniResponse {
 	return web.PekerjaanAlumniResponse{
 		Id:             PekerjaanAlumni.Id,
 		AlumniId:       PekerjaanAlumni.AlumniId,
 		NamaPerusahaan: PekerjaanAlumni.NamaPerusahaan,
 		PosisiJabatan:  PekerjaanAlumni.PosisiJabatan,
 		BidangIndustri: PekerjaanAlumni.BidangIndustri,
+		LokasiKerja:	PekerjaanAlumni.LokasiKerja,
 		GajiRange:      PekerjaanAlumni.GajiRange,
+		TanggalMulai: 	PekerjaanAlumni.TanggalMulai,
+		TanggalSelesai: PekerjaanAlumni.TanggalSelesai,
+		StatusPekerjaan: PekerjaanAlumni.StatusPekerjaan,
+		Deskripsi: 		PekerjaanAlumni.Deskripsi,
 	}
 }

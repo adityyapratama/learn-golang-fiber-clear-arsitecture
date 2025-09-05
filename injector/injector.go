@@ -8,18 +8,23 @@ import (
 	"ArthaFreestyle/go-fiber/controller"
 	"ArthaFreestyle/go-fiber/repository"
 	"ArthaFreestyle/go-fiber/service"
-
-	"github.com/go-playground/validator"
 	"github.com/google/wire"
 )
 
-func InitializedService() controller.Controller {
+func InitializedService() *controller.AppController {
 	wire.Build(
 		app.NewDB,
-		validator.New,
+		app.NewValidator,
 		repository.NewUsersRepository,
+		repository.NewAlumniRepository,
+		repository.NewPekerjaanAlumniRepository,
 		service.NewUserService,
-		controller.NewController,
+		service.NewAlumniService,
+		service.NewPekerjaanAlumniService,
+		controller.NewUserController,
+		controller.NewAlumniController,
+		controller.NewPekerjaanAlumniController,
+		controller.NewAppController,
 	)
 
 	return nil
