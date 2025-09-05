@@ -16,11 +16,11 @@ import (
 
 // Injectors from injector.go:
 
-func InitializedService() controller.UserController {
+func InitializedService() controller.Controller {
 	userRepository := repository.NewUsersRepository()
 	db := app.NewDB()
 	validate := validator.New()
 	userService := service.NewUserService(userRepository, db, validate)
-	userController := controller.NewController(userService)
-	return userController
+	controllerController := controller.NewController(userService)
+	return controllerController
 }

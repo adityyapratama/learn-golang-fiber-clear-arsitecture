@@ -13,7 +13,7 @@ import (
 	"github.com/google/wire"
 )
 
-func InitializedService() controller.UserController {
+func InitializedService() controller.Controller {
 	wire.Build(
 		app.NewDB,
 		validator.New,
